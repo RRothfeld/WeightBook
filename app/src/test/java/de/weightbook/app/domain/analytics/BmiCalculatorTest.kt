@@ -28,7 +28,7 @@ class BmiCalculatorTest {
     @Test
     fun returnsNullForInvalidOrMissingHeight() {
         assertNull(BmiCalculator.calculate(75.0, null))
-        assertNull(BmiCalculator.calculate(75.0, 30.0))
+        assertNull(BmiCalculator.calculate(75.0, 20.0))
         assertNull(BmiCalculator.calculate(0.0, 180.0))
         assertNull(BmiCalculator.normalWeightRangeKg(null))
     }

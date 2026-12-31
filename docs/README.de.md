@@ -8,15 +8,15 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg)](#installation)
 [![Keine Werbung](https://img.shields.io/badge/Werbung%20%26%20Tracking-Keine-2E7D32.svg)](#datenschutz--foss)
 [![Sprachen](https://img.shields.io/badge/Sprachen-EN%20%7C%20DE%20%7C%20FR-2BB69E.svg)](#funktionen)
-[![Aktuelle Version](https://img.shields.io/badge/Release-v1.0.1-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
+[![Aktuelle Version](https://img.shields.io/badge/Release-v1.0.2-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
 
 ---
 
 > ### Aktuelle Android-APK herunterladen
 >
-> **[WeightBook-v1.0.1.apk direkt herunterladen (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.1.apk)**
+> **[WeightBook-v1.0.2.apk direkt herunterladen (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.2.apk)**
 >
-> Alle Releases: **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Direkt im Repository: [`apk/WeightBook-v1.0.1.apk`](../apk/WeightBook-v1.0.1.apk)
+> Alle Releases: **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Direkt im Repository: [`apk/WeightBook-v1.0.2.apk`](../apk/WeightBook-v1.0.2.apk)
 
 ---
 
@@ -49,7 +49,7 @@
 
 Voraussetzung: **Android 8.0 (API 26)** oder neuer.
 
-1. Lade die aktuelle APK über den Download-Link oben herunter ([`WeightBook-v1.0.1.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.1.apk)).
+1. Lade die aktuelle APK über den Download-Link oben herunter ([`WeightBook-v1.0.2.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.2.apk)).
 2. Öffne die heruntergeladene Datei auf deinem Android-Smartphone (z. B. über die Benachrichtigungsleiste oder die *Downloads*-App).
 3. Erlaube beim ersten Mal – falls Android danach fragt – in den Einstellungen einmalig **„Installation aus dieser Quelle zulassen“**.
 4. Tippe auf **Installieren** – fertig!

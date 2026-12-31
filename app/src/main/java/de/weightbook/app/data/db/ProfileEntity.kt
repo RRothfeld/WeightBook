@@ -9,5 +9,6 @@ data class ProfileEntity(
     val name: String,
     val heightCm: Double? = null,
     val targetWeightKg: Double? = null,
+    val showBmi: Boolean = true,
     val createdAtEpochMs: Long = System.currentTimeMillis()
 )

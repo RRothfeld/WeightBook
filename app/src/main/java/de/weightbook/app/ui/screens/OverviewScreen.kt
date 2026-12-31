@@ -201,7 +201,7 @@ fun OverviewScreen(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
-                            } else {
+                            } else if (state.activeProfile?.showBmi == true) {
                                 Text(
                                     text = stringResource(R.string.overview_bmi_needs_height),
                                     style = MaterialTheme.typography.labelSmall,
