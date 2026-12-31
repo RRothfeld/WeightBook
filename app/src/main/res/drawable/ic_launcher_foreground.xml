@@ -4,28 +4,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Minimalist bathroom scale body -->
+    <!-- Compact softly rounded bathroom scale body with transparent dial & diary-line cutouts -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M33,28 L75,28 C78.87,28 82,31.13 82,35 L82,73 C82,76.87 78.87,80 75,80 L33,80 C29.13,80 26,76.87 26,73 L26,35 C26,31.13 29.13,28 33,28 Z" />
-    <!-- Scale dial window -->
+        android:fillColor="#EAF5F3"
+        android:fillType="evenOdd"
+        android:pathData="M44.0,35.5 L64.0,35.5 A8.5,8.5 0 0,1 72.5,44.0 L72.5,64.0 A8.5,8.5 0 0,1 64.0,72.5 L44.0,72.5 A8.5,8.5 0 0,1 35.5,64.0 L35.5,44.0 A8.5,8.5 0 0,1 44.0,35.5 Z M42.5,51.5 A11.5,11.5 0 0,1 65.5,51.5 L65.5,53.0 L42.5,53.0 Z M43.8,58.95 L64.2,58.95 A1.25,1.25 0 0,1 64.2,61.45 L43.8,61.45 A1.25,1.25 0 0,1 43.8,58.95 Z M47.8,64.45 L60.2,64.45 A1.25,1.25 0 0,1 60.2,66.95 L47.8,66.95 A1.25,1.25 0 0,1 47.8,64.45 Z" />
+    <!-- Warm amber dial needle -->
     <path
-        android:fillColor="#0F8B77"
-        android:pathData="M40,48 C40,40.27 46.27,34 54,34 C61.73,34 68,40.27 68,48 L68,51 L40,51 Z" />
-    <!-- Dial needle -->
-    <path
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.2"
+        android:strokeColor="#F2B866"
+        android:strokeWidth="2.6"
         android:strokeLineCap="round"
-        android:pathData="M54,48 L61,39.5" />
-    <!-- Center dot -->
+        android:pathData="M54.0,51.2 L59.6,44.3" />
+    <!-- Warm amber center pivot dot -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,48 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
-    <!-- Subtle diary lines -->
-    <path
-        android:strokeColor="#0F8B77"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:pathData="M38,62 L70,62 M44,70 L64,70" />
+        android:fillColor="#F2B866"
+        android:pathData="M54.0,49.1 A2.1,2.1 0 1,0 54.0,53.3 A2.1,2.1 0 1,0 54.0,49.1 Z" />
 </vector>
