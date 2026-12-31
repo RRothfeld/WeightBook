@@ -8,15 +8,15 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg)](#installation)
 [![Keine Werbung](https://img.shields.io/badge/Werbung%20%26%20Tracking-Keine-2E7D32.svg)](#datenschutz--foss)
 [![Sprachen](https://img.shields.io/badge/Sprachen-EN%20%7C%20DE%20%7C%20FR-2BB69E.svg)](#funktionen)
-[![Aktuelle Version](https://img.shields.io/badge/Release-v1.0.0-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
+[![Aktuelle Version](https://img.shields.io/badge/Release-v1.0.1-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
 
 ---
 
 > ### Aktuelle Android-APK herunterladen
 >
-> **[WeightBook-v1.0.0.apk direkt herunterladen (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.0.apk)**
+> **[WeightBook-v1.0.1.apk direkt herunterladen (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.1.apk)**
 >
-> Alle Releases: **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Direkt im Repository: [`apk/WeightBook-v1.0.0.apk`](../apk/WeightBook-v1.0.0.apk)
+> Alle Releases: **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Direkt im Repository: [`apk/WeightBook-v1.0.1.apk`](../apk/WeightBook-v1.0.1.apk)
 
 ---
 
@@ -37,7 +37,7 @@
 
 - **Mehrere Profile:** Verwalte beliebig viele Personen mit eigener Körpergröße, eigenem Zielgewicht und eigenen Home-Screen-Widgets.
 - **Schnelle Erfassung & Tagebuch:** Mehrere Messungen pro Tag möglich, bequem über `−1`, `−0,1`, `+0,1` und `+1` oder Direkteingabe. Im Tagebuch nach Monaten gruppiert inkl. Monatsdurchschnitt, BMI und Differenz zum vorherigen Eintrag.
-- **Frei skalierbares Home-Screen-Widget (`1×1`–`4×1`):** Startet beim zuletzt gespeicherten Gewicht und erlaubt direktes Anpassen & Speichern vom Startbildschirm – **`±0,1` & OK** direkt ab **`1×1`** / `2×1` sowie **`±1`** und **`±0,1`** & Speichern ab **`2×2`** und **`3×1` / `4×1`**, passend zum Hell-/Dunkelmodus.
+- **Randloses Home-Screen-Widget (`1×1`–`4×1`):** Maximale Klickflächen bis direkt an den Widget-Rand. Ausgehend vom letzten Gewicht per `±` anpassen und **direkt auf die Gewichtszahl tippen zum Speichern** – **`−` / `+` (`±0,1`)** in **`1×1`** sowie alle 4 Schrittweiten (**`±1` & `±0,1`**) in **`2×1`**, **`2×2`** und **`3×1` / `4×1`**, mit klarem 3-Stufen-Farbfeedback (synchron → Petrol geändert → Grün gespeichert) im Hell- und Dunkelmodus.
 - **Interaktive Übersicht & Diagramm:** Einstellbare Zeiträume (`7T`, `30T`, `3M`, `6M`, `1J`, `Alle`), umschaltbar zwischen **einzelnen Messpunkten** und **Durchschnitten** (**Tag / Woche / Monat**), mit Punkt-Details beim Antippen und Zeitraum-Kennzahlen.
 - **BMI & Ziel-Fortschritt:** Live-BMI nach WHO-Kategorien inkl. Normalgewichtsbereich (optional als Zone direkt im Diagramm), Zielgewichtslinie, Fortschrittsbalken und **30-Tage-Trendprognose** zum geschätzten Zieldatum.
 - **Einheiten-Wahl:** Jederzeit umschaltbar zwischen **kg** und **lb**.
@@ -49,7 +49,7 @@
 
 Voraussetzung: **Android 8.0 (API 26)** oder neuer.
 
-1. Lade die aktuelle APK über den Download-Link oben herunter ([`WeightBook-v1.0.0.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.0.apk)).
+1. Lade die aktuelle APK über den Download-Link oben herunter ([`WeightBook-v1.0.1.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.1.apk)).
 2. Öffne die heruntergeladene Datei auf deinem Android-Smartphone (z. B. über die Benachrichtigungsleiste oder die *Downloads*-App).
 3. Erlaube beim ersten Mal – falls Android danach fragt – in den Einstellungen einmalig **„Installation aus dieser Quelle zulassen“**.
 4. Tippe auf **Installieren** – fertig!

@@ -7,7 +7,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
@@ -20,6 +22,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -41,6 +44,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -61,24 +65,29 @@ import de.weightbook.app.data.prefs.LocaleHelper
 import de.weightbook.app.data.prefs.WeightUnit
 import de.weightbook.app.domain.model.WeightUnitConverter
 import de.weightbook.app.ui.WeightFormatting
+import kotlinx.coroutines.delay
 import java.util.Locale
 
+private val SEAM_BG = ColorProvider(day = Color(0xFFCFDFDF), night = Color(0xFF0B1012))
 private val CARD_BG = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF172023))
-private val SURFACE_VAR_BG = ColorProvider(day = Color(0xFFE7F0F0), night = Color(0xFF202C30))
-private val STEP_BTN_BG = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF29383D))
+private val TILE_BG = ColorProvider(day = Color(0xFFE7F0F0), night = Color(0xFF223035))
+private val TILE_ALT_BG = ColorProvider(day = Color(0xFFDAE8E8), night = Color(0xFF28383E))
 private val TEXT_PRIMARY = ColorProvider(day = Color(0xFF132124), night = Color(0xFFEAF3F5))
 private val TEXT_MUTED = ColorProvider(day = Color(0xFF546B70), night = Color(0xFF93ABB1))
+private val CHECK_IDLE_TINT = ColorProvider(day = Color(0xFF7B9398), night = Color(0xFF6E888E))
 private val PRIMARY_BG = ColorProvider(day = Color(0xFF0F8B77), night = Color(0xFF2BB69E))
 private val PRIMARY_FG = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF062520))
 private val SAVED_BG = ColorProvider(day = Color(0xFF16875D), night = Color(0xFF4CD1A0))
-private val DIRTY_ACCENT = ColorProvider(day = Color(0xFFC67D1B), night = Color(0xFFE2A24B))
+private val SAVED_FG = ColorProvider(day = Color(0xFFFFFFFF), night = Color(0xFF042117))
+
+private val SEAM_SIZE = 2.dp
 
 class WeightBookWidget : GlanceAppWidget() {
 
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
     override val sizeMode: SizeMode = SizeMode.Responsive(
-        setOf(TINY_1X1_SIZE, COMPACT_WIDE_2X1_SIZE, WIDE_4X1_SIZE, SQUARE_2X2_SIZE)
+        setOf(TINY_1X1_SIZE, COMPACT_WIDE_2X1_SIZE, WIDE_3X1_SIZE, WIDE_4X1_SIZE, SQUARE_2X2_SIZE)
     )
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -117,7 +126,7 @@ class WeightBookWidget : GlanceAppWidget() {
                 latestWeightKg
             }
             val lastSavedMs = prefs[LAST_SAVED_MS_KEY] ?: 0L
-            val recentlySaved = !isDirty && lastSavedMs > 0L && (System.currentTimeMillis() - lastSavedMs) < 5_000L
+            val recentlySaved = !isDirty && lastSavedMs > 0L && (System.currentTimeMillis() - lastSavedMs) < 4_000L
 
             val locale = remember(settings.appLanguage) {
                 LocaleHelper.resolveLocale(settings.appLanguage)
@@ -155,7 +164,7 @@ class WeightBookWidget : GlanceAppWidget() {
         val size = LocalSize.current
         val isTiny1x1 = size.width < 115.dp && size.height < 115.dp
         val isCompactWide2x1 = size.width >= 115.dp && size.width < 220.dp && size.height < 115.dp
-        val isWide4x1 = size.width >= 220.dp && size.height < 115.dp
+        val isWideSingleRow = size.width >= 220.dp && size.height < 115.dp
 
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -166,11 +175,32 @@ class WeightBookWidget : GlanceAppWidget() {
         val weightFull = WeightFormatting.formatWeight(draftWeightKg, unit, locale)
         val decimalSep = if (locale.language == "de" || locale.language == "fr") "," else "."
 
-        val saveLabel = localizedContext.getString(
+        val saveContentDesc = localizedContext.getString(
             if (recentlySaved) R.string.widget_saved else R.string.widget_save
         )
-        val okLabel = localizedContext.getString(R.string.widget_ok)
-        val saveBg = if (recentlySaved) SAVED_BG else PRIMARY_BG
+
+        // 3-state visual feedback for the unified Value=Save tile:
+        // Idle (synced) -> Dirty (bright teal) -> Saved (vivid green flash)
+        val valueTileBg = when {
+            recentlySaved -> SAVED_BG
+            isDirty -> PRIMARY_BG
+            else -> CARD_BG
+        }
+        val valueTileFg = when {
+            recentlySaved -> SAVED_FG
+            isDirty -> PRIMARY_FG
+            else -> TEXT_PRIMARY
+        }
+        val valueTileSubFg = when {
+            recentlySaved -> SAVED_FG
+            isDirty -> PRIMARY_FG
+            else -> TEXT_MUTED
+        }
+        val valueCheckTint = when {
+            recentlySaved -> SAVED_FG
+            isDirty -> PRIMARY_FG
+            else -> CHECK_IDLE_TINT
+        }
 
         fun stepAction(delta: Double) = actionRunCallback<StepWeightWidgetAction>(
             actionParametersOf(
@@ -183,191 +213,20 @@ class WeightBookWidget : GlanceAppWidget() {
             actionParametersOf(PROFILE_ID_PARAM to profileId)
         )
 
-        // 1x1 Layout (Variant B: Value + -0.1 / +0.1 + Save directly in 1x1)
+        // 1x1 Edge-to-Edge: Top half = Value + Save, Bottom half = 50/50 - / + (±0.1)
         if (isTiny1x1) {
             Column(
                 modifier = GlanceModifier
                     .fillMaxSize()
-                    .background(CARD_BG)
+                    .background(SEAM_BG)
                     .cornerRadius(20.dp)
-                    .padding(6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = weightShort,
-                    maxLines = 1,
-                    style = TextStyle(
-                        color = if (isDirty) DIRTY_ACCENT else TEXT_PRIMARY,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    ),
-                    modifier = GlanceModifier
-                        .fillMaxWidth()
-                        .clickable(actionStartActivity(openAppIntent))
-                )
-                Spacer(GlanceModifier.height(3.dp))
-                Row(
-                    modifier = GlanceModifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = GlanceModifier
-                            .defaultWeight()
-                            .background(SURFACE_VAR_BG)
-                            .cornerRadius(8.dp)
-                            .clickable(stepAction(-0.1))
-                            .padding(vertical = 3.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "−${decimalSep}1",
-                            maxLines = 1,
-                            style = TextStyle(
-                                color = TEXT_PRIMARY,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
-                    Spacer(GlanceModifier.width(3.dp))
-                    Box(
-                        modifier = GlanceModifier
-                            .defaultWeight()
-                            .background(SURFACE_VAR_BG)
-                            .cornerRadius(8.dp)
-                            .clickable(stepAction(0.1))
-                            .padding(vertical = 3.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "+${decimalSep}1",
-                            maxLines = 1,
-                            style = TextStyle(
-                                color = TEXT_PRIMARY,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
-                }
-                Spacer(GlanceModifier.height(3.dp))
                 Row(
                     modifier = GlanceModifier
                         .fillMaxWidth()
-                        .background(saveBg)
-                        .cornerRadius(10.dp)
-                        .clickable(saveAction)
-                        .padding(vertical = 3.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_check_save),
-                        contentDescription = saveLabel,
-                        colorFilter = ColorFilter.tint(PRIMARY_FG),
-                        modifier = GlanceModifier.size(12.dp)
-                    )
-                    Spacer(GlanceModifier.width(2.dp))
-                    Text(
-                        text = okLabel,
-                        maxLines = 1,
-                        style = TextStyle(
-                            color = PRIMARY_FG,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
-            }
-            return
-        }
-
-        // 2x1 Compact Wide Layout
-        if (isCompactWide2x1) {
-            Row(
-                modifier = GlanceModifier
-                    .fillMaxSize()
-                    .background(CARD_BG)
-                    .cornerRadius(22.dp)
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StepPillButton(
-                    label = "−${decimalSep}1",
-                    onClick = stepAction(-0.1),
-                    modifier = GlanceModifier.width(34.dp).height(34.dp)
-                )
-                Column(
-                    modifier = GlanceModifier
                         .defaultWeight()
-                        .clickable(actionStartActivity(openAppIntent))
-                        .padding(horizontal = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = weightFull,
-                        maxLines = 1,
-                        style = TextStyle(
-                            color = if (isDirty) DIRTY_ACCENT else TEXT_PRIMARY,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                }
-                StepPillButton(
-                    label = "+${decimalSep}1",
-                    onClick = stepAction(0.1),
-                    modifier = GlanceModifier.width(34.dp).height(34.dp)
-                )
-                Spacer(GlanceModifier.width(5.dp))
-                Box(
-                    modifier = GlanceModifier
-                        .size(34.dp)
-                        .background(saveBg)
-                        .cornerRadius(12.dp)
+                        .background(valueTileBg)
                         .clickable(saveAction),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_check_save),
-                        contentDescription = saveLabel,
-                        colorFilter = ColorFilter.tint(PRIMARY_FG),
-                        modifier = GlanceModifier.size(18.dp)
-                    )
-                }
-            }
-            return
-        }
-
-        // 3x1 / 4x1 Wide Single-Row Layout (-1, -0.1, Weight, +0.1, +1, Save)
-        if (isWide4x1) {
-            Row(
-                modifier = GlanceModifier
-                    .fillMaxSize()
-                    .background(CARD_BG)
-                    .cornerRadius(22.dp)
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StepPillButton(
-                    label = "−1",
-                    onClick = stepAction(-1.0),
-                    modifier = GlanceModifier.width(34.dp).height(36.dp)
-                )
-                Spacer(GlanceModifier.width(4.dp))
-                StepPillButton(
-                    label = "−0${decimalSep}1",
-                    onClick = stepAction(-0.1),
-                    modifier = GlanceModifier.width(40.dp).height(36.dp)
-                )
-                Column(
-                    modifier = GlanceModifier
-                        .defaultWeight()
-                        .clickable(actionStartActivity(openAppIntent))
-                        .padding(horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -375,65 +234,231 @@ class WeightBookWidget : GlanceAppWidget() {
                         text = weightShort,
                         maxLines = 1,
                         style = TextStyle(
-                            color = if (isDirty) DIRTY_ACCENT else TEXT_PRIMARY,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold
+                            color = valueTileFg,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
                         )
                     )
-                    Text(
-                        text = "${unit.symbol} · $profileName",
-                        maxLines = 1,
-                        style = TextStyle(
-                            color = TEXT_MUTED,
-                            fontSize = 10.sp
-                        )
-                    )
-                }
-                StepPillButton(
-                    label = "+0${decimalSep}1",
-                    onClick = stepAction(0.1),
-                    modifier = GlanceModifier.width(40.dp).height(36.dp)
-                )
-                Spacer(GlanceModifier.width(4.dp))
-                StepPillButton(
-                    label = "+1",
-                    onClick = stepAction(1.0),
-                    modifier = GlanceModifier.width(34.dp).height(36.dp)
-                )
-                Spacer(GlanceModifier.width(6.dp))
-                Box(
-                    modifier = GlanceModifier
-                        .size(36.dp)
-                        .background(saveBg)
-                        .cornerRadius(12.dp)
-                        .clickable(saveAction),
-                    contentAlignment = Alignment.Center
-                ) {
+                    Spacer(GlanceModifier.width(3.dp))
                     Image(
                         provider = ImageProvider(R.drawable.ic_check_save),
-                        contentDescription = saveLabel,
-                        colorFilter = ColorFilter.tint(PRIMARY_FG),
-                        modifier = GlanceModifier.size(18.dp)
+                        contentDescription = saveContentDesc,
+                        colorFilter = ColorFilter.tint(valueCheckTint),
+                        modifier = GlanceModifier.size(13.dp)
+                    )
+                }
+
+                Spacer(GlanceModifier.height(SEAM_SIZE))
+
+                Row(
+                    modifier = GlanceModifier
+                        .fillMaxWidth()
+                        .defaultWeight()
+                ) {
+                    FullBleedTile(
+                        label = "−",
+                        fontSize = 20.sp,
+                        bg = TILE_BG,
+                        onClick = stepAction(-0.1),
+                        modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                    )
+                    Spacer(GlanceModifier.width(SEAM_SIZE))
+                    FullBleedTile(
+                        label = "+",
+                        fontSize = 20.sp,
+                        bg = TILE_BG,
+                        onClick = stepAction(0.1),
+                        modifier = GlanceModifier.defaultWeight().fillMaxHeight()
                     )
                 }
             }
             return
         }
 
-        // 2x2+ Square / Large Layout (Profile, Big Weight, [ -1 | +1 ] [ -0.1 | +0.1 ], Save button)
+        // 2x1 Edge-to-Edge: Top half = Full-width Value + Save, Bottom half = -1 | -,1 | +,1 | +1
+        if (isCompactWide2x1) {
+            Column(
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .background(SEAM_BG)
+                    .cornerRadius(22.dp)
+            ) {
+                Row(
+                    modifier = GlanceModifier
+                        .fillMaxWidth()
+                        .defaultWeight()
+                        .background(valueTileBg)
+                        .clickable(saveAction),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = weightFull,
+                        maxLines = 1,
+                        style = TextStyle(
+                            color = valueTileFg,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    Spacer(GlanceModifier.width(5.dp))
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_check_save),
+                        contentDescription = saveContentDesc,
+                        colorFilter = ColorFilter.tint(valueCheckTint),
+                        modifier = GlanceModifier.size(15.dp)
+                    )
+                }
+
+                Spacer(GlanceModifier.height(SEAM_SIZE))
+
+                Row(
+                    modifier = GlanceModifier
+                        .fillMaxWidth()
+                        .defaultWeight()
+                ) {
+                    FullBleedTile(
+                        label = "−1",
+                        fontSize = 12.5.sp,
+                        bg = TILE_ALT_BG,
+                        onClick = stepAction(-1.0),
+                        modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                    )
+                    Spacer(GlanceModifier.width(SEAM_SIZE))
+                    FullBleedTile(
+                        label = "−${decimalSep}1",
+                        fontSize = 12.sp,
+                        bg = TILE_BG,
+                        onClick = stepAction(-0.1),
+                        modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                    )
+                    Spacer(GlanceModifier.width(SEAM_SIZE))
+                    FullBleedTile(
+                        label = "+${decimalSep}1",
+                        fontSize = 12.sp,
+                        bg = TILE_BG,
+                        onClick = stepAction(0.1),
+                        modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                    )
+                    Spacer(GlanceModifier.width(SEAM_SIZE))
+                    FullBleedTile(
+                        label = "+1",
+                        fontSize = 12.5.sp,
+                        bg = TILE_ALT_BG,
+                        onClick = stepAction(1.0),
+                        modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                    )
+                }
+            }
+            return
+        }
+
+        // 3x1 / 4x1 Edge-to-Edge: Symmetric 5-column full-height bar (-1 | -,1 | Value ✓ | +,1 | +1)
+        if (isWideSingleRow) {
+            val isExtraWide = size.width >= 270.dp
+            val outerTileWidth: Dp = if (isExtraWide) 46.dp else 38.dp
+            val innerTileWidth: Dp = if (isExtraWide) 48.dp else 40.dp
+            val stepFont: TextUnit = if (isExtraWide) 14.sp else 12.sp
+
+            Row(
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .background(SEAM_BG)
+                    .cornerRadius(22.dp)
+            ) {
+                FullBleedTile(
+                    label = "−1",
+                    fontSize = stepFont,
+                    bg = TILE_ALT_BG,
+                    onClick = stepAction(-1.0),
+                    modifier = GlanceModifier.width(outerTileWidth).fillMaxHeight()
+                )
+                Spacer(GlanceModifier.width(SEAM_SIZE))
+                FullBleedTile(
+                    label = "−${decimalSep}1",
+                    fontSize = stepFont,
+                    bg = TILE_BG,
+                    onClick = stepAction(-0.1),
+                    modifier = GlanceModifier.width(innerTileWidth).fillMaxHeight()
+                )
+                Spacer(GlanceModifier.width(SEAM_SIZE))
+
+                Column(
+                    modifier = GlanceModifier
+                        .defaultWeight()
+                        .fillMaxHeight()
+                        .background(valueTileBg)
+                        .clickable(saveAction)
+                        .padding(horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = weightShort,
+                            maxLines = 1,
+                            style = TextStyle(
+                                color = valueTileFg,
+                                fontSize = if (isExtraWide) 18.sp else 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                        Spacer(GlanceModifier.width(3.dp))
+                        Image(
+                            provider = ImageProvider(R.drawable.ic_check_save),
+                            contentDescription = saveContentDesc,
+                            colorFilter = ColorFilter.tint(valueCheckTint),
+                            modifier = GlanceModifier.size(if (isExtraWide) 15.dp else 13.dp)
+                        )
+                    }
+                    Text(
+                        text = "${unit.symbol} · $profileName",
+                        maxLines = 1,
+                        style = TextStyle(
+                            color = valueTileSubFg,
+                            fontSize = 10.sp
+                        )
+                    )
+                }
+
+                Spacer(GlanceModifier.width(SEAM_SIZE))
+                FullBleedTile(
+                    label = "+${decimalSep}1",
+                    fontSize = stepFont,
+                    bg = TILE_BG,
+                    onClick = stepAction(0.1),
+                    modifier = GlanceModifier.width(innerTileWidth).fillMaxHeight()
+                )
+                Spacer(GlanceModifier.width(SEAM_SIZE))
+                FullBleedTile(
+                    label = "+1",
+                    fontSize = stepFont,
+                    bg = TILE_ALT_BG,
+                    onClick = stepAction(1.0),
+                    modifier = GlanceModifier.width(outerTileWidth).fillMaxHeight()
+                )
+            }
+            return
+        }
+
+        // 2x2+ Edge-to-Edge: Slim profile bar (opens App) -> Value = Save -> Huge 2x2 step grid (Left Minus, Right Plus)
         Column(
             modifier = GlanceModifier
                 .fillMaxSize()
-                .background(CARD_BG)
-                .cornerRadius(22.dp)
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalAlignment = Alignment.CenterVertically
+                .background(SEAM_BG)
+                .cornerRadius(24.dp)
         ) {
             Row(
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .clickable(actionStartActivity(openAppIntent)),
+                    .height(28.dp)
+                    .background(CARD_BG)
+                    .clickable(actionStartActivity(openAppIntent))
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -441,168 +466,111 @@ class WeightBookWidget : GlanceAppWidget() {
                     maxLines = 1,
                     style = TextStyle(
                         color = TEXT_MUTED,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     ),
                     modifier = GlanceModifier.defaultWeight()
                 )
-                if (isDirty) {
-                    Box(
-                        modifier = GlanceModifier
-                            .size(8.dp)
-                            .background(DIRTY_ACCENT)
-                            .cornerRadius(4.dp)
-                    ) {}
-                }
+                Image(
+                    provider = ImageProvider(R.drawable.ic_open_in_app),
+                    contentDescription = profileName,
+                    colorFilter = ColorFilter.tint(TEXT_MUTED),
+                    modifier = GlanceModifier.size(13.dp)
+                )
             }
 
-            Spacer(GlanceModifier.height(4.dp))
-
-            Text(
-                text = weightFull,
-                maxLines = 1,
-                style = TextStyle(
-                    color = if (isDirty) DIRTY_ACCENT else TEXT_PRIMARY,
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Bold
-                ),
-                modifier = GlanceModifier.clickable(actionStartActivity(openAppIntent))
-            )
-
-            Spacer(GlanceModifier.height(8.dp))
-
-            // Side-by-side ±1 and ±0.1 groups
-            Row(
-                modifier = GlanceModifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = GlanceModifier
-                        .defaultWeight()
-                        .background(SURFACE_VAR_BG)
-                        .cornerRadius(12.dp)
-                        .padding(3.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = GlanceModifier
-                            .defaultWeight()
-                            .background(STEP_BTN_BG)
-                            .cornerRadius(9.dp)
-                            .clickable(stepAction(-1.0))
-                            .padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "−1",
-                            maxLines = 1,
-                            style = TextStyle(color = TEXT_PRIMARY, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        )
-                    }
-                    Spacer(GlanceModifier.width(3.dp))
-                    Box(
-                        modifier = GlanceModifier
-                            .defaultWeight()
-                            .background(STEP_BTN_BG)
-                            .cornerRadius(9.dp)
-                            .clickable(stepAction(1.0))
-                            .padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "+1",
-                            maxLines = 1,
-                            style = TextStyle(color = TEXT_PRIMARY, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        )
-                    }
-                }
-
-                Spacer(GlanceModifier.width(6.dp))
-
-                Row(
-                    modifier = GlanceModifier
-                        .defaultWeight()
-                        .background(SURFACE_VAR_BG)
-                        .cornerRadius(12.dp)
-                        .padding(3.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = GlanceModifier
-                            .defaultWeight()
-                            .background(STEP_BTN_BG)
-                            .cornerRadius(9.dp)
-                            .clickable(stepAction(-0.1))
-                            .padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "−${decimalSep}1",
-                            maxLines = 1,
-                            style = TextStyle(color = TEXT_PRIMARY, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        )
-                    }
-                    Spacer(GlanceModifier.width(3.dp))
-                    Box(
-                        modifier = GlanceModifier
-                            .defaultWeight()
-                            .background(STEP_BTN_BG)
-                            .cornerRadius(9.dp)
-                            .clickable(stepAction(0.1))
-                            .padding(vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "+${decimalSep}1",
-                            maxLines = 1,
-                            style = TextStyle(color = TEXT_PRIMARY, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        )
-                    }
-                }
-            }
-
-            Spacer(GlanceModifier.height(8.dp))
+            Spacer(GlanceModifier.height(SEAM_SIZE))
 
             Row(
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .background(saveBg)
-                    .cornerRadius(14.dp)
-                    .clickable(saveAction)
-                    .padding(vertical = 8.dp),
+                    .height(46.dp)
+                    .background(valueTileBg)
+                    .clickable(saveAction),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_check_save),
-                    contentDescription = saveLabel,
-                    colorFilter = ColorFilter.tint(PRIMARY_FG),
-                    modifier = GlanceModifier.size(16.dp)
-                )
-                Spacer(GlanceModifier.width(5.dp))
                 Text(
-                    text = saveLabel,
+                    text = weightFull,
                     maxLines = 1,
                     style = TextStyle(
-                        color = PRIMARY_FG,
-                        fontSize = 13.sp,
+                        color = valueTileFg,
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Bold
                     )
+                )
+                Spacer(GlanceModifier.width(6.dp))
+                Image(
+                    provider = ImageProvider(R.drawable.ic_check_save),
+                    contentDescription = saveContentDesc,
+                    colorFilter = ColorFilter.tint(valueCheckTint),
+                    modifier = GlanceModifier.size(18.dp)
+                )
+            }
+
+            Spacer(GlanceModifier.height(SEAM_SIZE))
+
+            // Row 1: -1 | +1
+            Row(
+                modifier = GlanceModifier
+                    .fillMaxWidth()
+                    .defaultWeight()
+            ) {
+                FullBleedTile(
+                    label = "−1",
+                    fontSize = 15.sp,
+                    bg = TILE_ALT_BG,
+                    onClick = stepAction(-1.0),
+                    modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                )
+                Spacer(GlanceModifier.width(SEAM_SIZE))
+                FullBleedTile(
+                    label = "+1",
+                    fontSize = 15.sp,
+                    bg = TILE_ALT_BG,
+                    onClick = stepAction(1.0),
+                    modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                )
+            }
+
+            Spacer(GlanceModifier.height(SEAM_SIZE))
+
+            // Row 2: -0,1 | +0,1
+            Row(
+                modifier = GlanceModifier
+                    .fillMaxWidth()
+                    .defaultWeight()
+            ) {
+                FullBleedTile(
+                    label = "−0${decimalSep}1",
+                    fontSize = 15.sp,
+                    bg = TILE_BG,
+                    onClick = stepAction(-0.1),
+                    modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+                )
+                Spacer(GlanceModifier.width(SEAM_SIZE))
+                FullBleedTile(
+                    label = "+0${decimalSep}1",
+                    fontSize = 15.sp,
+                    bg = TILE_BG,
+                    onClick = stepAction(0.1),
+                    modifier = GlanceModifier.defaultWeight().fillMaxHeight()
                 )
             }
         }
     }
 
     @Composable
-    private fun StepPillButton(
+    private fun FullBleedTile(
         label: String,
-        onClick: androidx.glance.action.Action,
+        fontSize: TextUnit,
+        bg: ColorProvider,
+        onClick: Action,
         modifier: GlanceModifier = GlanceModifier
     ) {
         Box(
             modifier = modifier
-                .background(SURFACE_VAR_BG)
-                .cornerRadius(12.dp)
+                .background(bg)
                 .clickable(onClick),
             contentAlignment = Alignment.Center
         ) {
@@ -611,8 +579,9 @@ class WeightBookWidget : GlanceAppWidget() {
                 maxLines = 1,
                 style = TextStyle(
                     color = TEXT_PRIMARY,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    fontSize = fontSize,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
                 )
             )
         }
@@ -630,7 +599,8 @@ class WeightBookWidget : GlanceAppWidget() {
 
         private val TINY_1X1_SIZE = DpSize(50.dp, 50.dp)
         private val COMPACT_WIDE_2X1_SIZE = DpSize(120.dp, 50.dp)
-        private val WIDE_4X1_SIZE = DpSize(220.dp, 50.dp)
+        private val WIDE_3X1_SIZE = DpSize(220.dp, 50.dp)
+        private val WIDE_4X1_SIZE = DpSize(270.dp, 50.dp)
         private val SQUARE_2X2_SIZE = DpSize(120.dp, 120.dp)
 
         suspend fun refreshAll(
@@ -743,6 +713,26 @@ class SaveWeightWidgetAction : ActionCallback {
         )
 
         WeightBookWidget.refreshAll(context, resetDraftForProfileId = profileId)
+
+        // Briefly keep the green "Saved" flash visible (~2.2s), then settle back to calm idle state
+        delay(2_200L)
+        runCatching {
+            var shouldSettle = false
+            updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
+                if (prefs[WeightBookWidget.LAST_SAVED_MS_KEY] == now) {
+                    shouldSettle = true
+                    prefs.toMutablePreferences().apply {
+                        this[WeightBookWidget.LAST_SAVED_MS_KEY] = 0L
+                        this[WeightBookWidget.LAST_UPDATED_KEY] = System.currentTimeMillis()
+                    }
+                } else {
+                    prefs
+                }
+            }
+            if (shouldSettle) {
+                WeightBookWidget().update(context, glanceId)
+            }
+        }
     }
 }
 
