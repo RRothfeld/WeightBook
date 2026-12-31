@@ -8,15 +8,15 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg)](#installation)
 [![Sans pub ni suivi](https://img.shields.io/badge/Pub%20%26%20Tracking-Aucun-2E7D32.svg)](#vie-priv%C3%A9e--foss)
 [![Langues](https://img.shields.io/badge/Langues-EN%20%7C%20DE%20%7C%20FR-2BB69E.svg)](#fonctionnalit%C3%A9s)
-[![Dernière version](https://img.shields.io/badge/Version-v1.0.2-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
+[![Dernière version](https://img.shields.io/badge/Version-v1.0.3-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
 
 ---
 
 > ### Télécharger la dernière APK Android
 >
-> **[Télécharger WeightBook-v1.0.2.apk (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.2.apk)**
+> **[Télécharger WeightBook-v1.0.3.apk (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.3.apk)**
 >
-> Toutes les versions : **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Fichier direct dans le dépôt : [`apk/WeightBook-v1.0.2.apk`](../apk/WeightBook-v1.0.2.apk)
+> Toutes les versions : **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Fichier direct dans le dépôt : [`apk/WeightBook-v1.0.3.apk`](../apk/WeightBook-v1.0.3.apk)
 
 ---
 
@@ -49,7 +49,7 @@
 
 Prérequis : **Android 8.0 (API 26)** ou plus récent.
 
-1. Téléchargez la dernière APK via le lien ci-dessus ([`WeightBook-v1.0.2.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.2.apk)).
+1. Téléchargez la dernière APK via le lien ci-dessus ([`WeightBook-v1.0.3.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.3.apk)).
 2. Ouvrez le fichier téléchargé sur votre smartphone Android (depuis les notifications ou *Téléchargements*).
 3. Lors de la première installation, autorisez ponctuellement **« Installer des applis inconnues »** pour votre navigateur ou gestionnaire de fichiers.
 4. Appuyez sur **Installer** — c'est prêt !

@@ -232,6 +232,7 @@ private fun WeightBookRoot(
                     onSelectRange = viewModel::setChartRange,
                     onSelectChartMode = viewModel::setChartMode,
                     onSelectAverageBucket = viewModel::setAverageBucket,
+                    onToggleXAxisScale = viewModel::toggleChartXAxisScale,
                     onToggleBmiZone = viewModel::toggleShowBmiZone,
                     onOpenAddDialog = { showAddDialog = true }
                 )

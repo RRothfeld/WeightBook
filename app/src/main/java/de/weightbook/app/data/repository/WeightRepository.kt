@@ -92,6 +92,17 @@ class WeightRepository(
         refreshWidgets()
     }
 
+    suspend fun updateProfileChartSettings(
+        profileId: Long,
+        transform: (ProfileEntity) -> ProfileEntity
+    ) {
+        val current = dao.getProfileById(profileId) ?: return
+        val updated = transform(current)
+        if (updated != current) {
+            dao.updateProfile(updated)
+        }
+    }
+
     suspend fun deleteProfile(profile: ProfileEntity): Boolean {
         val all = dao.getAllProfiles()
         if (all.size <= 1) return false

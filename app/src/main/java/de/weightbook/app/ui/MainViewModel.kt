@@ -20,6 +20,7 @@ import de.weightbook.app.domain.model.BmiResult
 import de.weightbook.app.domain.model.ChartMode
 import de.weightbook.app.domain.model.ChartPoint
 import de.weightbook.app.domain.model.ChartRange
+import de.weightbook.app.domain.model.ChartXAxisScale
 import de.weightbook.app.domain.model.DiaryMonthGroup
 import de.weightbook.app.domain.model.GoalForecast
 import de.weightbook.app.domain.model.GoalProgress
@@ -55,6 +56,8 @@ data class WeightBookUiState(
     val chartRange: ChartRange = ChartRange.DAYS_30,
     val chartMode: ChartMode = ChartMode.POINTS,
     val averageBucket: AverageBucket = AverageBucket.DAY,
+    val chartXAxisScale: ChartXAxisScale = ChartXAxisScale.TIME_PROPORTIONAL,
+    val showBmiZone: Boolean = true,
     val chartPoints: List<ChartPoint> = emptyList(),
     val periodStats: PeriodStats? = null,
     val last7DaysAvgKg: Double? = null,
@@ -68,9 +71,6 @@ class MainViewModel(
     private val repository: WeightRepository
 ) : ViewModel() {
 
-    private val chartRangeFlow = MutableStateFlow(ChartRange.DAYS_30)
-    private val chartModeFlow = MutableStateFlow(ChartMode.POINTS)
-    private val averageBucketFlow = MutableStateFlow(AverageBucket.DAY)
     private val statusMessageFlow = MutableStateFlow<UiMessage?>(null)
 
     private val activeProfileFlow = combine(
@@ -84,36 +84,18 @@ class MainViewModel(
         if (profile == null) flowOf(emptyList()) else repository.observeEntriesForProfile(profile.id)
     }
 
-    private data class ChartControls(
-        val range: ChartRange,
-        val mode: ChartMode,
-        val bucket: AverageBucket
-    )
-
-    private val chartControlsFlow = combine(
-        chartRangeFlow,
-        chartModeFlow,
-        averageBucketFlow
-    ) { range, mode, bucket ->
-        ChartControls(range, mode, bucket)
-    }
-
     val uiState: StateFlow<WeightBookUiState> = combine(
         repository.settingsFlow,
         repository.profilesFlow,
         activeProfileFlow,
         entriesForActiveProfileFlow,
-        chartControlsFlow,
         statusMessageFlow
-    ) { values ->
-        val settings = values[0] as AppSettings
-        @Suppress("UNCHECKED_CAST")
-        val profiles = values[1] as List<ProfileEntity>
-        val activeProfile = values[2] as ProfileEntity?
-        @Suppress("UNCHECKED_CAST")
-        val entriesAsc = values[3] as List<WeightEntryEntity>
-        val controls = values[4] as ChartControls
-        val statusMsg = values[5] as UiMessage?
+    ) { settings, profiles, activeProfile, entriesAsc, statusMsg ->
+        val range = activeProfile?.resolvedChartRange() ?: ChartRange.DAYS_30
+        val mode = activeProfile?.resolvedChartMode() ?: ChartMode.POINTS
+        val bucket = activeProfile?.resolvedAverageBucket() ?: range.defaultAverageBucket()
+        val xAxisScale = activeProfile?.resolvedChartXAxisScale() ?: ChartXAxisScale.TIME_PROPORTIONAL
+        val showBmiZone = activeProfile?.showBmiZone ?: true
 
         val now = System.currentTimeMillis()
         val latest = entriesAsc.lastOrNull()
@@ -129,11 +111,11 @@ class MainViewModel(
             nowEpochMs = now
         )
 
-        val filtered = WeightChartAggregator.filterByRange(entriesAsc, controls.range, nowEpochMs = now)
+        val filtered = WeightChartAggregator.filterByRange(entriesAsc, range, nowEpochMs = now)
         val chartPoints = WeightChartAggregator.buildSeries(
             filteredEntriesAsc = filtered,
-            mode = controls.mode,
-            bucket = controls.bucket
+            mode = mode,
+            bucket = bucket
         )
         val periodStats = WeightAnalytics.computePeriodStats(filtered)
         val last7dAvg = WeightAnalytics.computeLast7DaysAverageKg(entriesAsc, nowEpochMs = now)
@@ -155,9 +137,11 @@ class MainViewModel(
             normalWeightRange = normalRange,
             goalProgress = goalProgress,
             goalForecast = goalForecast,
-            chartRange = controls.range,
-            chartMode = controls.mode,
-            averageBucket = controls.bucket,
+            chartRange = range,
+            chartMode = mode,
+            averageBucket = bucket,
+            chartXAxisScale = xAxisScale,
+            showBmiZone = showBmiZone,
             chartPoints = chartPoints,
             periodStats = periodStats,
             last7DaysAvgKg = last7dAvg,
@@ -184,22 +168,47 @@ class MainViewModel(
     }
 
     fun setChartRange(range: ChartRange) {
-        chartRangeFlow.value = range
-        averageBucketFlow.value = range.defaultAverageBucket()
+        updateActiveProfileChart { profile ->
+            profile.copy(
+                chartRange = range.name,
+                averageBucket = range.defaultAverageBucket().name
+            )
+        }
     }
 
     fun setChartMode(mode: ChartMode) {
-        chartModeFlow.value = mode
+        updateActiveProfileChart { profile ->
+            profile.copy(chartMode = mode.name)
+        }
     }
 
     fun setAverageBucket(bucket: AverageBucket) {
-        averageBucketFlow.value = bucket
+        updateActiveProfileChart { profile ->
+            profile.copy(averageBucket = bucket.name)
+        }
+    }
+
+    fun toggleChartXAxisScale() {
+        updateActiveProfileChart { profile ->
+            val next = if (profile.resolvedChartXAxisScale() == ChartXAxisScale.TIME_PROPORTIONAL) {
+                ChartXAxisScale.EQUAL_SPACING
+            } else {
+                ChartXAxisScale.TIME_PROPORTIONAL
+            }
+            profile.copy(chartXAxisScale = next.name)
+        }
     }
 
     fun toggleShowBmiZone() {
+        updateActiveProfileChart { profile ->
+            profile.copy(showBmiZone = !profile.showBmiZone)
+        }
+    }
+
+    private fun updateActiveProfileChart(transform: (ProfileEntity) -> ProfileEntity) {
+        val profileId = uiState.value.activeProfile?.id ?: return
         viewModelScope.launch {
-            val current = uiState.value.settings.showBmiZoneInChart
-            repository.setShowBmiZoneInChart(!current)
+            repository.updateProfileChartSettings(profileId, transform)
         }
     }
 

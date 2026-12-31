@@ -43,6 +43,7 @@
     <string name="chart_bucket_week">Sem.</string>
     <string name="chart_bucket_month">Mois</string>
     <string name="chart_bmi_zone">Zone IMC</string>
+    <string name="chart_time_scaled">Chrono</string>
     <string name="chart_target_line">Objectif %1$s</string>
     <string name="chart_tap_hint">Touchez un point pour les détails</string>
     <string name="chart_empty_range">Aucune mesure sur cette période</string>
