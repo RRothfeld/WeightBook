@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist bathroom scale body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33,28 L75,28 C78.87,28 82,31.13 82,35 L82,73 C82,76.87 78.87,80 75,80 L33,80 C29.13,80 26,76.87 26,73 L26,35 C26,31.13 29.13,28 33,28 Z" />
+    <!-- Scale dial window -->
+    <path
+        android:fillColor="#0F8B77"
+        android:pathData="M40,48 C40,40.27 46.27,34 54,34 C61.73,34 68,40.27 68,48 L68,51 L40,51 Z" />
+    <!-- Dial needle -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M54,48 L61,39.5" />
+    <!-- Center dot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,48 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- Subtle diary lines -->
+    <path
+        android:strokeColor="#0F8B77"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M38,62 L70,62 M44,70 L64,70" />
+</vector>

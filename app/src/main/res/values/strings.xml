@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WeightBook</string>
+
+    <!-- Tabs -->
+    <string name="tab_overview">Overview</string>
+    <string name="tab_diary">Diary</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Default profile -->
+    <string name="default_profile_name">Me</string>
+
+    <!-- Overview Screen -->
+    <string name="overview_current_weight">Current weight</string>
+    <string name="overview_no_entries_yet">No entries yet</string>
+    <string name="overview_log_first_hint">Tap below to record your first weight measurement.</string>
+    <string name="overview_first_entry">First measurement</string>
+    <string name="overview_delta_last">%1$s vs. previous</string>
+    <string name="overview_bmi_badge">BMI %1$s · %2$s</string>
+    <string name="overview_bmi_needs_height">Set height in Settings for BMI</string>
+    <string name="overview_start_label">Start %1$s</string>
+    <string name="overview_goal_label">Goal %1$s</string>
+    <string name="overview_goal_pct">%1$d%% reached</string>
+    <string name="overview_goal_reached">Goal reached</string>
+    <string name="overview_so_far">So far: %1$s</string>
+    <string name="overview_remaining">%1$s to goal</string>
+    <string name="overview_forecast_eta">Est. goal: %1$s (%2$s/wk)</string>
+    <string name="overview_forecast_away">Current 30-day trend (%1$s/wk) moves away from goal</string>
+    <string name="overview_forecast_steady">Weight steady over the last 30 days</string>
+    <string name="overview_forecast_collecting">Collecting 30-day trend data for goal forecast…</string>
+    <string name="overview_log_weight_button">Log weight</string>
+
+    <!-- Chart -->
+    <string name="range_7d">7D</string>
+    <string name="range_30d">30D</string>
+    <string name="range_3m">3M</string>
+    <string name="range_6m">6M</string>
+    <string name="range_1y">1Y</string>
+    <string name="range_all">All</string>
+    <string name="chart_mode_points">Points</string>
+    <string name="chart_mode_average">Average</string>
+    <string name="chart_bucket_day">Day</string>
+    <string name="chart_bucket_week">Week</string>
+    <string name="chart_bucket_month">Month</string>
+    <string name="chart_bmi_zone">BMI zone</string>
+    <string name="chart_target_line">Goal %1$s</string>
+    <string name="chart_tap_hint">Tap a point for details</string>
+    <string name="chart_empty_range">No measurements in this period</string>
+    <string name="chart_count_points">%1$d entries</string>
+    <string name="chart_count_days">%1$d days</string>
+    <string name="chart_count_weeks">%1$d weeks</string>
+    <string name="chart_count_months">%1$d months</string>
+    <string name="chart_avg_from">Avg of %1$d</string>
+    <string name="stat_period_avg">Period avg</string>
+    <string name="stat_min_max">Min / Max</string>
+    <string name="stat_weekly_trend">Trend</string>
+    <string name="stat_per_week">%1$s/wk</string>
+
+    <!-- BMI Categories -->
+    <string name="bmi_underweight">Underweight</string>
+    <string name="bmi_normal">Normal</string>
+    <string name="bmi_overweight">Overweight</string>
+    <string name="bmi_obese">Obese</string>
+
+    <!-- Diary Screen -->
+    <string name="diary_title">Weight Diary</string>
+    <string name="diary_total_entries">Entries</string>
+    <string name="diary_avg_7d">7-day avg</string>
+    <string name="diary_total_change">Total change</string>
+    <string name="diary_month_avg">Avg %1$s</string>
+    <string name="diary_empty_title">Your diary is empty</string>
+    <string name="diary_empty_subtitle">Add a weight measurement or import a CSV backup in Settings.</string>
+    <string name="diary_start_badge">Start</string>
+    <string name="diary_bmi_short">BMI %1$s</string>
+
+    <!-- Entry Dialog -->
+    <string name="dialog_add_weight_title">Log weight</string>
+    <string name="dialog_edit_weight_title">Edit entry</string>
+    <string name="dialog_weight_label">Weight (%1$s)</string>
+    <string name="dialog_date_label">Date</string>
+    <string name="dialog_time_label">Time</string>
+    <string name="dialog_save">Save</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_delete">Delete</string>
+    <string name="dialog_invalid_weight">Please enter a valid weight.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_profiles">Profiles</string>
+    <string name="settings_add_profile">Add profile</string>
+    <string name="settings_edit_profile">Edit profile</string>
+    <string name="settings_profile_name">Name</string>
+    <string name="settings_profile_height">Height (cm)</string>
+    <string name="settings_profile_target">Target weight (%1$s)</string>
+    <string name="settings_profile_normal_range">Normal BMI range: %1$s – %2$s</string>
+    <string name="settings_profile_delete_confirm">Delete profile \"%1$s\" and all its entries?</string>
+    <string name="settings_profile_last_hint">At least one profile is required.</string>
+    <string name="settings_section_units">Units</string>
+    <string name="settings_unit_kg">Kilograms (kg)</string>
+    <string name="settings_unit_lb">Pounds (lb)</string>
+    <string name="settings_section_reminder">Daily Weigh-In Reminder</string>
+    <string name="settings_reminder_enable">Enable daily reminder</string>
+    <string name="settings_reminder_time">Reminder time</string>
+    <string name="settings_reminder_skip_logged">Only remind if nothing logged today</string>
+    <string name="settings_reminder_skip_logged_desc">Skips the notification when today\'s weight is already saved.</string>
+    <string name="settings_section_backup">Backup &amp; CSV (100% Offline)</string>
+    <string name="settings_csv_export">Export CSV</string>
+    <string name="settings_csv_import">Import CSV</string>
+    <string name="settings_csv_hint">Exports all profiles as UTF-8 CSV. Import merges duplicate-free and also supports WeightFit CSV files (imported into active profile).</string>
+    <string name="settings_section_appearance">Appearance &amp; Language</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_language_label">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_language_de">Deutsch</string>
+    <string name="settings_language_fr">Français</string>
+    <string name="settings_privacy_note">100% offline, open source (MIT), no internet permission, no ads or tracking.</string>
+
+    <!-- Widget -->
+    <string name="widget_name">WeightBook Quick Log</string>
+    <string name="widget_description">Adjust your last weight with ±1 / ±0.1 buttons and save directly from your home screen (resizable from 1×1).</string>
+    <string name="widget_config_title">Choose profile for widget</string>
+    <string name="widget_config_subtitle">Select which person this home screen widget should track.</string>
+    <string name="widget_config_or_add">Or create a new profile</string>
+    <string name="widget_config_name_label">Profile name</string>
+    <string name="widget_config_add_and_select">Create &amp; select</string>
+    <string name="widget_save">Save</string>
+    <string name="widget_saved">Saved</string>
+    <string name="widget_ok">OK</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Weigh-in reminders</string>
+    <string name="notif_channel_desc">Daily local reminders to log your weight in WeightBook.</string>
+    <string name="notif_reminder_title">Time to weigh in</string>
+    <string name="notif_reminder_body">Tap to log today\'s weight for %1$s in WeightBook.</string>
+
+    <!-- Messages -->
+    <string name="msg_entry_saved">Weight saved</string>
+    <string name="msg_entry_deleted">Entry deleted</string>
+    <string name="msg_profile_saved">Profile saved</string>
+    <string name="msg_profile_deleted">Profile deleted</string>
+    <string name="msg_csv_exported">CSV backup exported</string>
+    <string name="msg_csv_export_failed">CSV export failed</string>
+    <string name="msg_csv_read_failed">Could not read CSV file</string>
+    <string name="msg_csv_imported">Imported %1$d entries (%2$d skipped)</string>
+    <string name="msg_csv_nothing_imported">No new entries found in CSV</string>
+    <string name="msg_notification_denied">Notification permission was not granted</string>
+</resources>
