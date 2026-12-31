@@ -564,7 +564,7 @@ class WeightBookWidget : GlanceAppWidget() {
     private fun FullBleedTile(
         label: String,
         fontSize: TextUnit,
-        bg: ColorProvider,
+        bg: androidx.glance.unit.ColorProvider,
         onClick: Action,
         modifier: GlanceModifier = GlanceModifier
     ) {
