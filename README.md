@@ -8,15 +8,15 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg)](#installation)
 [![No Ads or Tracking](https://img.shields.io/badge/Ads%20%26%20Tracking-None-2E7D32.svg)](#privacy--foss)
 [![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20DE%20%7C%20FR-2BB69E.svg)](#features)
-[![Latest Release](https://img.shields.io/badge/Release-v1.0.2-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
+[![Latest Release](https://img.shields.io/badge/Release-v1.0.3-E2A24B.svg)](https://github.com/RRothfeld/WeightBook/releases/latest)
 
 ---
 
 > ### Download the Latest Android APK
 >
-> **[Download WeightBook-v1.0.2.apk (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.2.apk)**
+> **[Download WeightBook-v1.0.3.apk (GitHub Release)](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.3.apk)**
 >
-> All releases: **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Direct file in repo: [`apk/WeightBook-v1.0.2.apk`](apk/WeightBook-v1.0.2.apk)
+> All releases: **[GitHub Releases](https://github.com/RRothfeld/WeightBook/releases/latest)** · Direct file in repo: [`apk/WeightBook-v1.0.3.apk`](apk/WeightBook-v1.0.3.apk)
 
 ---
 
@@ -49,7 +49,7 @@
 
 Requires **Android 8.0 (API 26)** or newer.
 
-1. Download the latest APK using the link above ([`WeightBook-v1.0.2.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.2.apk)).
+1. Download the latest APK using the link above ([`WeightBook-v1.0.3.apk`](https://github.com/RRothfeld/WeightBook/releases/latest/download/WeightBook-v1.0.3.apk)).
 2. Open the downloaded file on your Android phone (from your notification shade or *Downloads* app).
 3. If prompted for the first time, allow **"Install unknown apps"** for your browser or file manager.
 4. Tap **Install** — done!

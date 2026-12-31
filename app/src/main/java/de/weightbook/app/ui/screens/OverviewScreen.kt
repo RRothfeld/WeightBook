@@ -59,10 +59,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.weightbook.app.R
 import de.weightbook.app.data.prefs.WeightUnit
+import de.weightbook.app.domain.analytics.ChartXAxisBuilder
 import de.weightbook.app.domain.model.AverageBucket
 import de.weightbook.app.domain.model.ChartMode
 import de.weightbook.app.domain.model.ChartPoint
 import de.weightbook.app.domain.model.ChartRange
+import de.weightbook.app.domain.model.ChartXAxisScale
 import de.weightbook.app.domain.model.GoalForecast
 import de.weightbook.app.domain.model.NormalWeightRange
 import de.weightbook.app.ui.WeightBookUiState
@@ -80,6 +82,7 @@ fun OverviewScreen(
     onSelectRange: (ChartRange) -> Unit,
     onSelectChartMode: (ChartMode) -> Unit,
     onSelectAverageBucket: (AverageBucket) -> Unit,
+    onToggleXAxisScale: () -> Unit,
     onToggleBmiZone: () -> Unit,
     onOpenAddDialog: () -> Unit
 ) {
@@ -87,7 +90,13 @@ fun OverviewScreen(
     val unit = state.settings.weightUnit
     var selectedChartPointIndex by remember { mutableStateOf<Int?>(null) }
 
-    LaunchedEffect(state.chartPoints, state.chartRange, state.chartMode, state.averageBucket) {
+    LaunchedEffect(
+        state.chartPoints,
+        state.chartRange,
+        state.chartMode,
+        state.averageBucket,
+        state.chartXAxisScale
+    ) {
         selectedChartPointIndex = null
     }
 
@@ -395,11 +404,18 @@ fun OverviewScreen(
                         )
                     }
 
+                    Spacer(Modifier.width(4.dp))
+                    CompactChip(
+                        label = stringResource(R.string.chart_time_scaled),
+                        selected = state.chartXAxisScale == ChartXAxisScale.TIME_PROPORTIONAL,
+                        onClick = onToggleXAxisScale,
+                        secondaryStyle = true
+                    )
+
                     if (state.normalWeightRange != null) {
-                        Spacer(Modifier.width(4.dp))
                         CompactChip(
                             label = stringResource(R.string.chart_bmi_zone),
-                            selected = state.settings.showBmiZoneInChart,
+                            selected = state.showBmiZone,
                             onClick = onToggleBmiZone,
                             secondaryStyle = true
                         )
@@ -423,8 +439,9 @@ fun OverviewScreen(
                 } else {
                     WeightLineChart(
                         points = state.chartPoints,
+                        xAxisScale = state.chartXAxisScale,
                         targetWeightKg = state.activeProfile?.targetWeightKg,
-                        normalRange = if (state.settings.showBmiZoneInChart) state.normalWeightRange else null,
+                        normalRange = if (state.showBmiZone) state.normalWeightRange else null,
                         unit = unit,
                         locale = locale,
                         selectedIndex = selectedChartPointIndex,
@@ -688,6 +705,7 @@ private fun StatMiniTile(
 @Composable
 private fun WeightLineChart(
     points: List<ChartPoint>,
+    xAxisScale: ChartXAxisScale,
     targetWeightKg: Double?,
     normalRange: NormalWeightRange?,
     unit: WeightUnit,
@@ -707,18 +725,27 @@ private fun WeightLineChart(
         stringResource(R.string.chart_target_line, WeightFormatting.formatWeightValue(it, unit, locale))
     }
 
-    var cachedXCoords by remember { mutableStateOf<List<Float>>(emptyList()) }
+    val pointFractions = remember(points, xAxisScale) {
+        ChartXAxisBuilder.computePointFractions(points, xAxisScale)
+    }
+    val xTicks = remember(points, xAxisScale, locale) {
+        ChartXAxisBuilder.buildTicks(points, xAxisScale, locale)
+    }
+
+    var cachedCoords by remember { mutableStateOf<List<Offset>>(emptyList()) }
 
     Canvas(
-        modifier = modifier.pointerInput(points) {
+        modifier = modifier.pointerInput(points, xAxisScale) {
             detectTapGestures { offset ->
-                if (cachedXCoords.isNotEmpty()) {
+                if (cachedCoords.isNotEmpty()) {
                     var bestIdx = 0
-                    var bestDist = Float.MAX_VALUE
-                    cachedXCoords.forEachIndexed { idx, x ->
-                        val d = abs(offset.x - x)
-                        if (d < bestDist) {
-                            bestDist = d
+                    var bestScore = Float.MAX_VALUE
+                    cachedCoords.forEachIndexed { idx, pt ->
+                        val dx = abs(offset.x - pt.x)
+                        val dy = abs(offset.y - pt.y)
+                        val score = dx + dy * 0.15f
+                        if (score < bestScore) {
+                            bestScore = score
                             bestIdx = idx
                         }
                     }
@@ -740,19 +767,16 @@ private fun WeightLineChart(
         }
         val rawMin = allVals.minOrNull() ?: 60.0
         val rawMax = allVals.maxOrNull() ?: 80.0
-        val margin = maxOf(0.8, (rawMax - rawMin) * 0.14)
+        val margin = maxOf(0.4, (rawMax - rawMin) * 0.14)
         val minVal = rawMin - margin
         val maxVal = rawMax + margin
-        val span = (maxVal - minVal).coerceAtLeast(1.0)
+        val span = (maxVal - minVal).coerceAtLeast(0.8)
 
         fun yFor(kg: Double): Float =
             padTop + (((maxVal - kg) / span).toFloat() * plotH)
 
-        fun xFor(index: Int): Float = if (points.size == 1) {
-            padLeft + plotW / 2f
-        } else {
-            padLeft + (index.toFloat() / (points.size - 1).toFloat()) * plotW
-        }
+        fun xForFraction(fraction: Float): Float =
+            padLeft + fraction.coerceIn(0f, 1f) * plotW
 
         // BMI normal weight shaded zone
         if (normalRange != null) {
@@ -791,6 +815,31 @@ private fun WeightLineChart(
             )
         }
 
+        // Adaptive X-axis subtle vertical guide lines & labels
+        val xPaint = Paint().apply {
+            isAntiAlias = true
+            color = labelColor.toArgb()
+            textSize = 10.dp.toPx()
+            textAlign = Paint.Align.CENTER
+        }
+        xTicks.forEach { tick ->
+            val rawX = xForFraction(tick.fraction)
+            drawLine(
+                color = gridColor.copy(alpha = 0.65f),
+                start = Offset(rawX, padTop),
+                end = Offset(rawX, padTop + plotH),
+                strokeWidth = 0.8.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f)
+            )
+            val clampedX = rawX.coerceIn(padLeft + 16.dp.toPx(), padLeft + plotW - 16.dp.toPx())
+            drawContext.canvas.nativeCanvas.drawText(
+                tick.label,
+                clampedX,
+                size.height - 4.dp.toPx(),
+                xPaint
+            )
+        }
+
         // Target dashed line
         if (targetWeightKg != null && targetTextPrefix != null) {
             val yTarget = yFor(targetWeightKg).coerceIn(padTop, padTop + plotH)
@@ -817,8 +866,11 @@ private fun WeightLineChart(
         }
 
         // Plot coordinates
-        val coords = points.mapIndexed { idx, p -> Offset(xFor(idx), yFor(p.weightKg)) }
-        cachedXCoords = coords.map { it.x }
+        val coords = points.mapIndexed { idx, p ->
+            val frac = pointFractions.getOrElse(idx) { 0.5f }
+            Offset(xForFraction(frac), yFor(p.weightKg))
+        }
+        cachedCoords = coords
 
         if (coords.size > 1) {
             val linePath = Path().apply {
@@ -844,7 +896,7 @@ private fun WeightLineChart(
                 path = linePath,
                 color = lineColor,
                 style = Stroke(
-                    width = 2.5.dp.toPx(),
+                    width = 2.4.dp.toPx(),
                     cap = StrokeCap.Round,
                     join = StrokeJoin.Round
                 )
@@ -855,7 +907,7 @@ private fun WeightLineChart(
         selectedIndex?.let { selIdx ->
             coords.getOrNull(selIdx)?.let { selPt ->
                 drawLine(
-                    color = lineColor.copy(alpha = 0.4f),
+                    color = lineColor.copy(alpha = 0.45f),
                     start = Offset(selPt.x, padTop),
                     end = Offset(selPt.x, padTop + plotH),
                     strokeWidth = 1.dp.toPx(),
@@ -864,12 +916,14 @@ private fun WeightLineChart(
             }
         }
 
-        // Points
+        // Points (compact dots when dense or clustered)
         val showAllDots = coords.size <= 45
+        val normalDotRadius = if (coords.size > 20) 2.3.dp.toPx() else 3.2.dp.toPx()
+        val normalStroke = if (coords.size > 20) 1.6.dp.toPx() else 2.dp.toPx()
         coords.forEachIndexed { idx, pt ->
             val isSelected = idx == selectedIndex
             if (showAllDots || isSelected || idx == 0 || idx == coords.lastIndex) {
-                val radius = if (isSelected) 5.5.dp.toPx() else 3.2.dp.toPx()
+                val radius = if (isSelected) 5.5.dp.toPx() else normalDotRadius
                 drawCircle(
                     color = if (isSelected) lineColor else surfaceColor,
                     radius = radius,
@@ -879,31 +933,9 @@ private fun WeightLineChart(
                     color = lineColor,
                     radius = radius,
                     center = pt,
-                    style = Stroke(width = 2.dp.toPx())
+                    style = Stroke(width = if (isSelected) 2.dp.toPx() else normalStroke)
                 )
             }
-        }
-
-        // X-axis labels (up to 3 evenly spaced)
-        val xPaint = Paint().apply {
-            isAntiAlias = true
-            color = labelColor.toArgb()
-            textSize = 10.dp.toPx()
-            textAlign = Paint.Align.CENTER
-        }
-        val labelIndices = when {
-            points.size <= 3 -> points.indices.toList()
-            else -> listOf(0, (points.size - 1) / 2, points.size - 1)
-        }
-        labelIndices.forEach { idx ->
-            val label = WeightFormatting.formatShortAxisLabel(points[idx], locale)
-            val xPos = coords[idx].x.coerceIn(padLeft + 14.dp.toPx(), padLeft + plotW - 14.dp.toPx())
-            drawContext.canvas.nativeCanvas.drawText(
-                label,
-                xPos,
-                size.height - 4.dp.toPx(),
-                xPaint
-            )
         }
     }
 }

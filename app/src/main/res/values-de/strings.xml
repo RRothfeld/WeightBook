@@ -43,6 +43,7 @@
     <string name="chart_bucket_week">Woche</string>
     <string name="chart_bucket_month">Monat</string>
     <string name="chart_bmi_zone">BMI-Zone</string>
+    <string name="chart_time_scaled">Zeitgetreu</string>
     <string name="chart_target_line">Ziel %1$s</string>
     <string name="chart_tap_hint">Punkt antippen für Details</string>
     <string name="chart_empty_range">Keine Messungen in diesem Zeitraum</string>

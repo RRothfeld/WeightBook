@@ -75,6 +75,11 @@ enum class AverageBucket {
     MONTH
 }
 
+enum class ChartXAxisScale {
+    TIME_PROPORTIONAL,
+    EQUAL_SPACING
+}
+
 data class ChartPoint(
     val timestampEpochMs: Long,
     val weightKg: Double,
