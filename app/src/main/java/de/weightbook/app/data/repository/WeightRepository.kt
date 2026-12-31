@@ -69,7 +69,8 @@ class WeightRepository(
     suspend fun addProfile(
         name: String,
         heightCm: Double? = null,
-        targetWeightKg: Double? = null
+        targetWeightKg: Double? = null,
+        showBmi: Boolean = true
     ): Long {
         val trimmed = name.trim()
         require(trimmed.isNotEmpty())
@@ -77,7 +78,8 @@ class WeightRepository(
             ProfileEntity(
                 name = trimmed,
                 heightCm = heightCm,
-                targetWeightKg = targetWeightKg
+                targetWeightKg = targetWeightKg,
+                showBmi = showBmi
             )
         )
         settingsRepository.setSelectedProfileId(id)
@@ -194,7 +196,8 @@ class WeightRepository(
                 if (existing != null) {
                     val updated = existing.copy(
                         heightCm = existing.heightCm ?: row.heightCm,
-                        targetWeightKg = existing.targetWeightKg ?: row.targetWeightKg
+                        targetWeightKg = existing.targetWeightKg ?: row.targetWeightKg,
+                        showBmi = row.showBmi ?: existing.showBmi
                     )
                     if (updated != existing) {
                         dao.updateProfile(updated)
@@ -206,7 +209,8 @@ class WeightRepository(
                         ProfileEntity(
                             name = row.profileName.trim(),
                             heightCm = row.heightCm,
-                            targetWeightKg = row.targetWeightKg
+                            targetWeightKg = row.targetWeightKg,
+                            showBmi = row.showBmi ?: true
                         )
                     )
                     val created = dao.getProfileById(newId)!!

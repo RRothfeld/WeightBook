@@ -119,8 +119,9 @@ class MainViewModel(
         val latest = entriesAsc.lastOrNull()
         val previous = if (entriesAsc.size >= 2) entriesAsc[entriesAsc.size - 2] else null
         val deltaPrev = if (latest != null && previous != null) latest.weightKg - previous.weightKg else null
-        val bmi = latest?.let { BmiCalculator.calculate(it.weightKg, activeProfile?.heightCm) }
-        val normalRange = BmiCalculator.normalWeightRangeKg(activeProfile?.heightCm)
+        val bmiHeightCm = if (activeProfile?.showBmi == true) activeProfile.heightCm else null
+        val bmi = latest?.let { BmiCalculator.calculate(it.weightKg, bmiHeightCm) }
+        val normalRange = BmiCalculator.normalWeightRangeKg(bmiHeightCm)
         val goalProgress = WeightAnalytics.computeGoalProgress(entriesAsc, activeProfile?.targetWeightKg)
         val goalForecast = WeightAnalytics.computeGoalForecast(
             entriesAsc = entriesAsc,
@@ -141,7 +142,7 @@ class MainViewModel(
         } else {
             null
         }
-        val diaryGroups = WeightAnalytics.buildDiaryGroups(entriesAsc, activeProfile?.heightCm)
+        val diaryGroups = WeightAnalytics.buildDiaryGroups(entriesAsc, bmiHeightCm)
 
         WeightBookUiState(
             settings = settings,
@@ -224,11 +225,11 @@ class MainViewModel(
         }
     }
 
-    fun addProfile(name: String, heightCm: Double?, targetWeightKg: Double?) {
+    fun addProfile(name: String, heightCm: Double?, targetWeightKg: Double?, showBmi: Boolean) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return
         viewModelScope.launch {
-            repository.addProfile(trimmed, heightCm, targetWeightKg)
+            repository.addProfile(trimmed, heightCm, targetWeightKg, showBmi)
             showMessage(R.string.msg_profile_saved)
         }
     }

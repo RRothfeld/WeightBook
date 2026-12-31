@@ -18,13 +18,14 @@ data class ImportedWeightRow(
     val profileName: String?,
     val heightCm: Double?,
     val targetWeightKg: Double?,
+    val showBmi: Boolean? = null,
     val timestampEpochMs: Long,
     val weightKg: Double
 )
 
 object WeightCsvCodec {
 
-    private const val HEADER = "profile_name,height_cm,target_weight_kg,timestamp_iso,weight_kg"
+    private const val HEADER = "profile_name,height_cm,target_weight_kg,show_bmi,timestamp_iso,weight_kg"
 
     fun exportCsv(
         profiles: List<ProfileEntity>,
@@ -51,6 +52,7 @@ object WeightCsvCodec {
                 sb.append(escapeField(p.name)).append(',')
                 sb.append(p.heightCm?.let { formatDecimal(it) } ?: "").append(',')
                 sb.append(p.targetWeightKg?.let { formatDecimal(it) } ?: "").append(',')
+                sb.append(p.showBmi).append(',')
                 sb.append(isoTime).append(',')
                 sb.appendLine(formatDecimal(entry.weightKg))
             }
@@ -97,7 +99,7 @@ object WeightCsvCodec {
             } else {
                 parseHeaderlessRow(cells, zoneId)
             }
-            if (row != null && row.weightKg in 5.0..500.0) {
+            if (row != null && row.weightKg in 0.5..500.0) {
                 results.add(row)
             }
         }
@@ -108,6 +110,7 @@ object WeightCsvCodec {
         val profileIdx: Int?,
         val heightIdx: Int?,
         val targetIdx: Int?,
+        val showBmiIdx: Int?,
         val dateIdx: Int?,
         val timeIdx: Int?,
         val weightIdx: Int,
@@ -173,6 +176,10 @@ object WeightCsvCodec {
             it == "target_weight_kg" || it == "target_weight" || it == "goal" || it == "zielgewicht"
         }.takeIf { it >= 0 }
 
+        val showBmiIdx = normalized.indexOfFirst {
+            it == "show_bmi" || it == "bmi_enabled"
+        }.takeIf { it >= 0 }
+
         val timeIdx = normalized.indexOfFirst { col ->
             col != normalized[dateIdx] && (col == "time" || col == "uhrzeit" || col == "heure")
         }.takeIf { it >= 0 }
@@ -192,6 +199,7 @@ object WeightCsvCodec {
             profileIdx = profileIdx,
             heightIdx = heightIdx,
             targetIdx = targetIdx,
+            showBmiIdx = showBmiIdx,
             dateIdx = dateIdx,
             timeIdx = timeIdx,
             weightIdx = weightIdx,
@@ -221,14 +229,22 @@ object WeightCsvCodec {
 
         val profileName = map.profileIdx?.let { cells.getOrNull(it)?.trim() }?.takeIf { it.isNotEmpty() }
         val heightCm = map.heightIdx?.let { cells.getOrNull(it) }?.let(::parseFlexibleDouble)
-            ?.takeIf { it in 50.0..280.0 }
+            ?.takeIf { it in 30.0..280.0 }
         val targetKg = map.targetIdx?.let { cells.getOrNull(it) }?.let(::parseFlexibleDouble)
-            ?.takeIf { it in 10.0..350.0 }
+            ?.takeIf { it in 0.5..350.0 }
+        val showBmi = map.showBmiIdx?.let { cells.getOrNull(it)?.trim()?.lowercase(Locale.ROOT) }?.let {
+            when (it) {
+                "true", "1", "yes", "ja" -> true
+                "false", "0", "no", "nein" -> false
+                else -> null
+            }
+        }
 
         return ImportedWeightRow(
             profileName = profileName,
             heightCm = heightCm,
             targetWeightKg = targetKg,
+            showBmi = showBmi,
             timestampEpochMs = timestampMs,
             weightKg = weightKg
         )

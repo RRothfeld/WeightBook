@@ -92,6 +92,8 @@
     <string name="settings_profile_name">Nom</string>
     <string name="settings_profile_height">Taille (cm)</string>
     <string name="settings_profile_target">Poids cible (%1$s)</string>
+    <string name="settings_profile_is_child">Enfant / moins de 18 ans</string>
+    <string name="settings_profile_is_child_desc">Masque les catégories d\'IMC adulte (OMS, 18+) pour ce profil.</string>
     <string name="settings_profile_normal_range">Poids normal (IMC 18,5–24,9) : %1$s – %2$s</string>
     <string name="settings_profile_delete_confirm">Supprimer le profil « %1$s » et toutes ses mesures ?</string>
     <string name="settings_profile_last_hint">Au moins un profil est requis.</string>

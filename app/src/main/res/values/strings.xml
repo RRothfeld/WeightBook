@@ -92,6 +92,8 @@
     <string name="settings_profile_name">Name</string>
     <string name="settings_profile_height">Height (cm)</string>
     <string name="settings_profile_target">Target weight (%1$s)</string>
+    <string name="settings_profile_is_child">Child / under 18</string>
+    <string name="settings_profile_is_child_desc">Hides adult WHO BMI categories (ages 18+) for this profile.</string>
     <string name="settings_profile_normal_range">Normal BMI range: %1$s – %2$s</string>
     <string name="settings_profile_delete_confirm">Delete profile \"%1$s\" and all its entries?</string>
     <string name="settings_profile_last_hint">At least one profile is required.</string>

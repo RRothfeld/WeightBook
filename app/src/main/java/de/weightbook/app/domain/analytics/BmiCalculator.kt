@@ -11,7 +11,7 @@ object BmiCalculator {
     private const val OVERWEIGHT_BMI_MAX = 29.9
 
     fun calculate(weightKg: Double, heightCm: Double?): BmiResult? {
-        if (heightCm == null || heightCm < 50.0 || heightCm > 280.0 || weightKg <= 0.0) {
+        if (heightCm == null || heightCm < 30.0 || heightCm > 280.0 || weightKg <= 0.0) {
             return null
         }
         val heightMeters = heightCm / 100.0
@@ -26,7 +26,7 @@ object BmiCalculator {
     }
 
     fun normalWeightRangeKg(heightCm: Double?): NormalWeightRange? {
-        if (heightCm == null || heightCm < 50.0 || heightCm > 280.0) {
+        if (heightCm == null || heightCm < 30.0 || heightCm > 280.0) {
             return null
         }
         val heightMeters = heightCm / 100.0

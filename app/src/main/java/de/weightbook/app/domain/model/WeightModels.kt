@@ -25,7 +25,7 @@ object WeightUnitConverter {
 
     fun stepInUnit(currentKg: Double, deltaInUnit: Double, unit: WeightUnit): Double {
         val currentDisplay = roundToTenth(kgToUnit(currentKg, unit))
-        val minDisplay = if (unit == WeightUnit.KG) 10.0 else 22.0
+        val minDisplay = if (unit == WeightUnit.KG) 0.5 else 1.0
         val maxDisplay = if (unit == WeightUnit.KG) 350.0 else 770.0
         val nextDisplay = roundToTenth((currentDisplay + deltaInUnit).coerceIn(minDisplay, maxDisplay))
         return roundToHundredth(unitToKg(nextDisplay, unit))

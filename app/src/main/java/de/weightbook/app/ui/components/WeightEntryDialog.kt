@@ -95,7 +95,7 @@ fun WeightEntryDialog(
     fun parseTypedWeightKg(): Double? {
         val normalized = weightText.trim().replace(',', '.')
         val value = normalized.toDoubleOrNull() ?: return null
-        val minVal = if (weightUnit == WeightUnit.KG) 10.0 else 22.0
+        val minVal = if (weightUnit == WeightUnit.KG) 0.5 else 1.0
         val maxVal = if (weightUnit == WeightUnit.KG) 350.0 else 770.0
         if (value !in minVal..maxVal) return null
         return WeightUnitConverter.roundToHundredth(WeightUnitConverter.unitToKg(value, weightUnit))

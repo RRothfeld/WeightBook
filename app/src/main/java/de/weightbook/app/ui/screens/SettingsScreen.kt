@@ -70,7 +70,7 @@ fun SettingsScreen(
     state: WeightBookUiState,
     locale: Locale,
     onSelectProfile: (Long) -> Unit,
-    onAddProfile: (name: String, heightCm: Double?, targetWeightKg: Double?) -> Unit,
+    onAddProfile: (name: String, heightCm: Double?, targetWeightKg: Double?, showBmi: Boolean) -> Unit,
     onUpdateProfile: (ProfileEntity) -> Unit,
     onDeleteProfile: (ProfileEntity) -> Unit,
     onSelectUnit: (WeightUnit) -> Unit,
@@ -443,8 +443,8 @@ fun SettingsScreen(
             unit = unit,
             locale = locale,
             onDismiss = { showAddProfileDialog = false },
-            onSave = { name, heightCm, targetKg ->
-                onAddProfile(name, heightCm, targetKg)
+            onSave = { name, heightCm, targetKg, showBmi ->
+                onAddProfile(name, heightCm, targetKg, showBmi)
                 showAddProfileDialog = false
             }
         )
@@ -456,12 +456,13 @@ fun SettingsScreen(
             unit = unit,
             locale = locale,
             onDismiss = { editingProfile = null },
-            onSave = { name, heightCm, targetKg ->
+            onSave = { name, heightCm, targetKg, showBmi ->
                 onUpdateProfile(
                     profile.copy(
                         name = name,
                         heightCm = heightCm,
-                        targetWeightKg = targetKg
+                        targetWeightKg = targetKg,
+                        showBmi = showBmi
                     )
                 )
                 editingProfile = null
@@ -581,7 +582,7 @@ private fun ProfileEditorDialog(
     unit: WeightUnit,
     locale: Locale,
     onDismiss: () -> Unit,
-    onSave: (name: String, heightCm: Double?, targetWeightKg: Double?) -> Unit
+    onSave: (name: String, heightCm: Double?, targetWeightKg: Double?, showBmi: Boolean) -> Unit
 ) {
     var name by remember(initialProfile) { mutableStateOf(initialProfile?.name.orEmpty()) }
     var heightText by remember(initialProfile) {
@@ -594,9 +595,12 @@ private fun ProfileEditorDialog(
             }.orEmpty()
         )
     }
+    var isChildProfile by remember(initialProfile) {
+        mutableStateOf(!(initialProfile?.showBmi ?: true))
+    }
 
-    val parsedHeight = heightText.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in 50.0..280.0 }
-    val previewNormal = BmiCalculator.normalWeightRangeKg(parsedHeight)
+    val parsedHeight = heightText.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in 30.0..280.0 }
+    val previewNormal = if (!isChildProfile) BmiCalculator.normalWeightRangeKg(parsedHeight) else null
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -618,6 +622,28 @@ private fun ProfileEditorDialog(
                     label = { Text(stringResource(R.string.settings_profile_name)) },
                     modifier = Modifier.fillMaxWidth()
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f).padding(end = 10.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_profile_is_child),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_profile_is_child_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = isChildProfile,
+                        onCheckedChange = { isChildProfile = it }
+                    )
+                }
                 OutlinedTextField(
                     value = heightText,
                     onValueChange = { heightText = it },
@@ -654,8 +680,8 @@ private fun ProfileEditorDialog(
                     val targetDisplay = targetText.trim().replace(',', '.').toDoubleOrNull()
                     val targetKg = targetDisplay?.let {
                         WeightUnitConverter.roundToHundredth(WeightUnitConverter.unitToKg(it, unit))
-                    }?.takeIf { it in 10.0..350.0 }
-                    onSave(name.trim(), parsedHeight, targetKg)
+                    }?.takeIf { it in 0.5..350.0 }
+                    onSave(name.trim(), parsedHeight, targetKg, !isChildProfile)
                 }
             ) {
                 Text(stringResource(R.string.dialog_save))

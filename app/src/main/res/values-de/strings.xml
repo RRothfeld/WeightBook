@@ -92,6 +92,8 @@
     <string name="settings_profile_name">Name</string>
     <string name="settings_profile_height">Körpergröße (cm)</string>
     <string name="settings_profile_target">Zielgewicht (%1$s)</string>
+    <string name="settings_profile_is_child">Kind / unter 18 Jahre</string>
+    <string name="settings_profile_is_child_desc">Blendet den Erwachsenen-BMI (WHO, ab 18 Jahren) für dieses Profil aus.</string>
     <string name="settings_profile_normal_range">Normalgewicht (BMI 18,5–24,9): %1$s – %2$s</string>
     <string name="settings_profile_delete_confirm">Profil „%1$s“ inkl. aller Einträge löschen?</string>
     <string name="settings_profile_last_hint">Mindestens ein Profil muss bestehen bleiben.</string>
